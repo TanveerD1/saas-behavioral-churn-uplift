@@ -109,6 +109,22 @@
     }
     .viewer-bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
     iframe { width: 100%; height: 680px; border: 0; display: block; background: #fff; }
+    .guide-box {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    }
+    .guide-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .guide-title { margin: 0; font-size: 1rem; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+    .guide-badge { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #0b1120; background: var(--accent); padding: 3px 9px; border-radius: 999px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .guide-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+    .guide-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 5px; }
+    .guide-text { margin: 0; font-size: 0.88rem; color: #e2e8f0; line-height: 1.5; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .chip {
       font-size: 0.82rem;
@@ -185,6 +201,27 @@
       <iframe id="chartFrame" src="kaplan_meier_survival.html" title="SaaS Behavioral Churn &amp; Uplift Engine interactive chart" loading="lazy"></iframe>
     </section>
 
+    <section class="guide-box" id="chartGuide" aria-live="polite">
+      <div class="guide-head">
+        <h2 class="guide-title">What This Chart Shows &amp; What To Do</h2>
+        <span class="guide-badge" id="guideBadge">Kaplan Meier Survival</span>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-label">What It Measures</div>
+          <p class="guide-text" id="guideMeasures">Tracks the % of 10,000 SaaS accounts still active from Day 0 to Day 180, grouped by first-session cognitive friction level (Low, Moderate, High), with 95% confidence ribbons.</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-label">Good vs. Bad Signal</div>
+          <p class="guide-text" id="guideSignal">Good: the teal Low Friction curve holds near the top (96.1% Day 30, 86.5% Day 180). Bad: the red High Friction curve plunges early—falling to 66.3% by Day 30 and just 25.0% by Day 180.</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-label">Decision Rule</div>
+          <p class="guide-text" id="guideRule">Do not wait for renewal day. Trigger guided onboarding help inside the first 30 days whenever first-session friction spikes—that window drives the largest retention gap.</p>
+        </div>
+      </div>
+    </section>
+
     <div class="chips">
       <a class="chip" href="kaplan_meier_survival.html" target="_blank" rel="noopener">Kaplan Meier Survival ↗</a>
       <a class="chip" href="shap_feature_importance.html" target="_blank" rel="noopener">SHAP Feature Importance ↗</a>
@@ -198,11 +235,43 @@
   </div>
 
   <script>
+    const chartGuides = {
+      'kaplan_meier_survival.html': {
+        badge: 'Kaplan Meier Survival',
+        measures: 'Tracks the % of 10,000 SaaS accounts still active from Day 0 to Day 180, grouped by first-session cognitive friction level (Low, Moderate, High), with 95% confidence ribbons.',
+        signal: 'Good: the teal Low Friction curve holds near the top (96.1% Day 30, 86.5% Day 180). Bad: the red High Friction curve plunges early—falling to 66.3% by Day 30 and just 25.0% by Day 180.',
+        rule: 'Do not wait for renewal day. Trigger guided onboarding help inside the first 30 days whenever first-session friction spikes—that window drives the largest retention gap.'
+      },
+      'shap_feature_importance.html': {
+        badge: 'SHAP Feature Importance',
+        measures: 'Ranks the 7 behavioral and account features that push XGBoost churn risk predictions up or down the most (longer bar = bigger driver of leaving or staying).',
+        signal: 'Good: clear, actionable product behaviors dominate the top—Weekly Active Days (0.599), Onboarding Steps Completed (0.540), and Tab Switches First Session (0.352). Secondary: Monthly MRR (0.100) barely moves churn risk.',
+        rule: 'Focus engineering sprints on the top 3 bars: lift weekly habit frequency, simplify onboarding steps, and reduce first-session tab switching before debating pricing tweaks.'
+      },
+      'uplift_targeting_dashboard.html': {
+        badge: 'Uplift Targeting Dashboard',
+        measures: 'Left: each holdout account\'s predicted nudge lift—P(Retain | Nudge) minus P(Retain | Control). Right: total campaign spend vs. expected saved accounts across 3 targeting strategies.',
+        signal: 'Good: teal Persuadables (n=1,742) right of the +0.06 cutoff deliver 316 saves for $31,356 ($99.29/save, 41.9% cheaper than Blanket Nudge\'s $54,000). Bad: red Sleeping Dogs (n=433) left of 0.00 lose retention when nudged.',
+        rule: 'Send retention offers only to teal Persuadables scoring >= +0.06. Strictly exclude red Sleeping Dogs from automated nudges to stop paying to lose customers.'
+      }
+    };
     const tabs = document.querySelectorAll('.tab');
     const frame = document.getElementById('chartFrame');
     const titleEl = document.getElementById('viewerTitle');
     const linkEl = document.getElementById('viewerLink');
     const fullBtn = document.getElementById('openFullBtn');
+    const guideBadge = document.getElementById('guideBadge');
+    const guideMeasures = document.getElementById('guideMeasures');
+    const guideSignal = document.getElementById('guideSignal');
+    const guideRule = document.getElementById('guideRule');
+    function updateGuide(src) {
+      const g = chartGuides[src];
+      if (!g) return;
+      guideBadge.textContent = g.badge;
+      guideMeasures.textContent = g.measures;
+      guideSignal.textContent = g.signal;
+      guideRule.textContent = g.rule;
+    }
     tabs.forEach(btn => {
       btn.addEventListener('click', () => {
         tabs.forEach(b => b.classList.remove('active'));
@@ -213,6 +282,7 @@
         titleEl.innerHTML = 'Active View: <strong>' + label + '</strong>';
         linkEl.href = src;
         fullBtn.href = src;
+        updateGuide(src);
       });
     });
   </script>
