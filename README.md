@@ -70,6 +70,20 @@ flowchart LR
 
 ---
 
+## Data Provenance, Assumptions & Limitations
+
+- **Data Provenance:** All reported metrics, survival curves, and ROI projections are generated from a deterministic synthetic SaaS telemetry dataset (`data/generate_synthetic_data.py`, `seed=42`; 10,000 simulated accounts over a 180-day horizon) with planted treatment-effect heterogeneity—**not** proprietary customer or billing data.
+- **Key Statistical Assumptions:**
+  - **Unconfoundedness & Positivity (T-Learner Uplift):** Estimating causal Individual Treatment Effects requires conditional ignorability (no unobserved confounders affecting both who received a nudge and whether they retained) and overlap/positivity across feature strata. Observational CRM logs rarely satisfy this without randomized holdout assignment.
+  - **SUTVA (No Spillover):** Assumes one account's outreach does not alter another account's retention (which can be violated in multi-seat B2B workspaces, referral networks, or team-wide email sequences).
+  - **Non-Informative Right Censoring:** Kaplan-Meier survival curves assume accounts censored before Day 180 have the same hazard trajectory as comparable uncensored accounts; cohort migration or seasonal signup waves can bias tail survival estimates.
+  - **Unit Economics Calibration:** The modeled $18 nudge cost and downstream retention value are illustrative placeholders; true uplift ROI depends on account LTV, gross margin, discount cannibalization, and outreach channel fatigue.
+- **Before Production Deployment:**
+  - Train and validate the Two-Model Uplift pipeline on a properly randomized A/B holdout (with ongoing global holdout monitoring), calibrate Qini/AUUC curves against realized revenue, and check for covariate drift across plan tiers.
+  - Obtain product, finance, and customer-success sign-off on incentive costs, contact frequency caps, and "Sleeping Dog" suppression rules before automating live nudges.
+
+---
+
 ## Quickstart Commands
 
 ```powershell
