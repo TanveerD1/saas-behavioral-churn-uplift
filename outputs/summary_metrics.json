@@ -1,0 +1,63 @@
+{
+  "total_accounts": 10000,
+  "overall_churn_rate_pct": 38.37,
+  "survival_by_friction_cohort": {
+    "Low Friction": {
+      "n_accounts": 3550,
+      "survival_day_30": 0.9614,
+      "survival_day_90": 0.9141,
+      "survival_day_180": 0.8645
+    },
+    "Moderate Friction": {
+      "n_accounts": 4105,
+      "survival_day_30": 0.8658,
+      "survival_day_90": 0.7147,
+      "survival_day_180": 0.6107
+    },
+    "High Friction": {
+      "n_accounts": 2345,
+      "survival_day_30": 0.6631,
+      "survival_day_90": 0.3783,
+      "survival_day_180": 0.2503
+    }
+  },
+  "churn_classifier": {
+    "model": "XGBClassifier",
+    "roc_auc": 0.8595,
+    "pr_auc": 0.8062,
+    "top_shap_features": {
+      "weekly_active_days": 0.5986,
+      "onboarding_steps_completed": 0.5405,
+      "tab_switches_first_session": 0.3517,
+      "support_tickets": 0.2776,
+      "treatment_received": 0.2722,
+      "time_to_first_value_mins": 0.1711,
+      "monthly_mrr": 0.0995
+    }
+  },
+  "uplift_model": {
+    "method": "Two-Model T-Learner (XGBoost)",
+    "pred_vs_true_uplift_corr": 0.7789,
+    "segment_counts": {
+      "Persuadables": 1742,
+      "Sure Things": 553,
+      "Sleeping Dogs": 433,
+      "Lost Causes": 272
+    },
+    "campaign_economics": {
+      "holdout_accounts": 3000,
+      "persuadables_targeted": 1742,
+      "persuadables_share_pct": 58.07,
+      "blanket_cost_usd": 54000.0,
+      "high_risk_cost_usd": 21600.0,
+      "uplift_cost_usd": 31356.0,
+      "spend_reduction_pct": 41.93,
+      "blanket_expected_saves": 334.6,
+      "high_risk_expected_saves": 196.3,
+      "uplift_expected_saves": 315.8,
+      "cost_per_incremental_save_blanket_usd": 161.41,
+      "cost_per_incremental_save_uplift_usd": 99.29,
+      "estimated_uplift_roi_multiple": 12.65
+    }
+  }
+}
