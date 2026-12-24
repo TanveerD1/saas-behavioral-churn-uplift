@@ -1,6 +1,8 @@
 # SaaS Behavioral Churn & Uplift Modeling
 
-> **Live Interactive Dashboard:** [https://tanveerd1.github.io/saas-behavioral-churn-uplift/](https://tanveerd1.github.io/saas-behavioral-churn-uplift/) · **Repository:** [github.com/TanveerD1/saas-behavioral-churn-uplift](https://github.com/TanveerD1/saas-behavioral-churn-uplift)
+[![Launch Live Interactive Dashboard](https://img.shields.io/badge/Live_Dashboard-Launch_Interactive-0284C7?style=for-the-badge)](https://tanveerd1.github.io/saas-behavioral-churn-uplift/)
+
+**Portfolio Hub:** [tanveerd1.github.io](https://tanveerd1.github.io/) · **Flagship SaaS:** [BehaviorOS](https://github.com/TanveerD1/behavior-os-engine) · **Source:** [github.com/TanveerD1/saas-behavioral-churn-uplift](https://github.com/TanveerD1/saas-behavioral-churn-uplift)
 
 **Causal Retention Targeting, Cognitive-Friction Survival Analysis, and SHAP Churn Diagnostics for B2B SaaS, EdTech, and Subscription Teams**
 
